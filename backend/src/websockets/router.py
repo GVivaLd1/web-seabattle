@@ -1,10 +1,10 @@
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from manager import RoomManager
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from src.websockets.manager import RoomManager
 
-app = FastAPI()
+router = APIRouter()
 manager = RoomManager()
 
-@app.websocket("/ws/{room_code}")
+@router.websocket("/ws/{room_code}")
 async def websocket_endpoint(websocket: WebSocket, room_code: str):
     is_connected = await manager.connect(websocket, room_code)
     if not is_connected:
