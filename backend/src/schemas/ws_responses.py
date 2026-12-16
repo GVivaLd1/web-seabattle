@@ -1,11 +1,11 @@
 from typing import Annotated, Literal
 from pydantic import BaseModel, Field, TypeAdapter
-from src.core.models import Point
+from src.core.models import Point, Direction
 
 class ShipInput(BaseModel):
     name: str
     start: Point
-    coordinates: list[Point]
+    direction: Direction
 
 class PlaceShipsMessage(BaseModel):
     action: Literal["place_ships"]
