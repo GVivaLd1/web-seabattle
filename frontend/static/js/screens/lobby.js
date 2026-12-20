@@ -59,5 +59,42 @@ export function mountLobby(container, { navigate }) {
 
     container.innerHTML = getLobbyTemplate();
 
+    const returnBtn = container.querySelector("#return-btn");
+    const chatForm = container.querySelector("#chat-form");
+    const chatLog = container.querySelector("#chat-log");
+    const chatInput = container.querySelector("#chat-input");
+
+    returnBtn.addEventListener(
+        "click",
+        () => {
+            navigate("/")
+        },
+        { signal }
+    );
+
+    chatForm.addEventListener(
+        "submit",
+        (event) => {
+            event.preventDefault();
+
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            const chatElement = document.createElement("li");
+            chatElement.className = "chat-message is-own";
+
+            const authorElement = document.createElement("span");
+            authorElement.className = "chat-author";
+            authorElement.textContent = "Player1";
+
+            chatElement.append(authorElement, text);
+            chatLog.appendChild(chatElement);
+
+            chatInput.value = "";
+            chatLog.scrollTop = chatLog.scrollHeight;
+        },
+        { signal }
+    );
+
     return () => controller.abort();
 }
