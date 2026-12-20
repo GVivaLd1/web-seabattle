@@ -1,0 +1,97 @@
+.menu-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatar-box {
+    position: relative;
+    display: block;
+    width: 120px;
+    height: 120px;
+    border: 2px solid #000;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.avatar-box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.avatar-box:hover .avatar-overlay,
+.avatar-box:focus-within .avatar-overlay {
+    opacity: 1;
+}
+
+.nickname-input {
+    width: 220px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    font: inherit;
+    font-size: 20px;
+    color: inherit;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.nickname-input:hover {
+    border-color: #bbb;
+}
+
+.nickname-input:focus {
+    border-color: #000;
+}
+
+.menu-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.btn-mode {
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 24px;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.btn-mode:hover {
+    opacity: 0.6;
+}
+
+.btn-mode:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+}
