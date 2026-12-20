@@ -1,0 +1,275 @@
+.lobby-screen {
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    height: min(640px, calc(100vh - 48px));
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+/* ---------- Гравці ---------- */
+
+.lobby-players {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    border-bottom: 2px solid var(--ink);
+}
+
+.player-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 12px;
+    min-width: 0;
+}
+
+.player-avatar {
+    display: block;
+    width: 120px;
+    height: 120px;
+    border: 2px solid var(--ink);
+    object-fit: cover;
+    background: var(--paper);
+}
+
+.player-name {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: 20px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* порожнє місце суперника */
+.player-slot.is-empty .player-avatar {
+    border-style: dashed;
+    opacity: 0.35;
+}
+
+.player-slot.is-empty .player-name {
+    font-weight: 400;
+    color: var(--ink-soft);
+}
+
+.versus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 28px;
+    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+/* ---------- Чат ---------- */
+
+.lobby-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px 20px;
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
+}
+
+.chat-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.chat-log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.chat-message {
+    padding: 8px 12px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    overflow-wrap: anywhere;
+}
+
+.chat-author {
+    margin-right: 8px;
+    font-weight: 700;
+}
+
+/* повідомлення поточного гравця виділене червоною смужкою */
+.chat-message.is-own {
+    border-left: 6px solid var(--hit);
+}
+
+.chat-system {
+    align-self: center;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.chat-form {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    font: inherit;
+    color: inherit;
+    outline: none;
+}
+
+.chat-input:focus {
+    border-color: var(--hit);
+}
+
+/* ---------- Нижня панель ---------- */
+
+.lobby-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-top: 2px solid var(--ink);
+}
+
+.room-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+}
+
+.room-name {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-size: 24px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.room-code {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn-action {
+    padding: 10px 22px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+    font: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease,
+                transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-action:hover:not(:disabled) {
+    background: var(--ink);
+    color: #fff;
+}
+
+.btn-action:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+.btn-action:focus-visible {
+    outline: 2px solid var(--hit);
+    outline-offset: 4px;
+}
+
+.btn-action:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-return {
+    justify-self: start;
+}
+
+.btn-battle {
+    justify-self: end;
+    border-color: var(--hit);
+    background: var(--hit);
+    box-shadow: 4px 4px 0 var(--ink);
+    color: #fff;
+}
+
+.btn-battle:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--ink);
+}
+
+.btn-send {
+    padding: 8px 16px;
+    font-size: 16px;
+}
+
+/* ---------- Мобільні ---------- */
+
+@media (max-width: 560px) {
+    .lobby-screen {
+        height: calc(100vh - 48px);
+    }
+
+    .player-avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .player-name {
+        font-size: 16px;
+    }
+
+    .versus {
+        padding: 0 14px;
+        font-size: 22px;
+    }
+
+    .lobby-footer {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 12px;
+    }
+
+    .room-info {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-action {
+        transition: none;
+    }
+}

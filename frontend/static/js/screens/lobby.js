@@ -1,0 +1,63 @@
+const DEFAULT_AVATAR = "/static/img/default-avatar.jpg";
+
+function getLobbyTemplate() {
+    return `
+        <div class="lobby-screen">
+            <section class="lobby-players" aria-label="Players">
+                <div class="player-slot" id="player-one">
+                    <img class="player-avatar" id="player-one-avatar" src="${DEFAULT_AVATAR}" alt="Your avatar">
+                    <p class="player-name" id="player-one-name"></p>
+                </div>
+
+                <div class="versus" aria-hidden="true">VS</div>
+
+                <div class="player-slot is-empty" id="player-two">
+                    <img class="player-avatar" id="player-two-avatar" src="${DEFAULT_AVATAR}" alt="Opponent avatar">
+                    <p class="player-name" id="player-two-name">Waiting for opponent…</p>
+                </div>
+            </section>
+
+            <section class="lobby-chat" aria-label="Chat">
+                <h2 class="chat-title">Chat</h2>
+
+                <ul class="chat-log" id="chat-log" aria-live="polite"></ul>
+
+                <form class="chat-form" id="chat-form" autocomplete="off">
+                    <input
+                        type="text"
+                        class="chat-input"
+                        id="chat-input"
+                        maxlength="200"
+                        placeholder="Type a message"
+                        aria-label="Chat message"
+                    >
+                    <button type="submit" class="btn-action btn-send" id="btn-send" >Send</button>
+                </form>
+            </section>
+
+            <footer class="lobby-footer">
+                <button type="button" class="btn-action btn-return" id="return-btn">
+                    Return
+                </button>
+
+                <div class="room-info">
+                    <h1 class="room-name" id="room-name"></h1>
+                    <p class="room-code" id="room-code"></p>
+                </div>
+
+                <button type="button" class="btn-action btn-battle" id="battle-btn" disabled>
+                    Battle
+                </button>
+            </footer>
+        </div>
+    `
+}
+
+export function mountLobby(container, { navigate }) {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    container.innerHTML = getLobbyTemplate();
+
+    return () => controller.abort();
+}

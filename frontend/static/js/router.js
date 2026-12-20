@@ -1,4 +1,5 @@
 import { mountMenu } from "./screens/menu.js";
+import { mountLobby } from "./screens/lobby.js";
 
 const app = document.querySelector("#app");
 
@@ -14,6 +15,6 @@ export function navigate(path) {
         cleanupCurrentListeners = mountMenu(app, { navigate });
     }
     else if (path === "/lobby") {
-        console.log("Entered lobby");
+        cleanupCurrentListeners = mountLobby(app, { navigate });
     }
 }
