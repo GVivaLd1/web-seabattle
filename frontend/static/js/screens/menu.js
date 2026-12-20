@@ -6,6 +6,13 @@ const DEFAULT_AVATAR = "/static/img/default-avatar.jpg";
 function getMenuTemplate() {
     return `
         <div class="menu-screen">
+            <header class="title-block">
+                <h1 class="game-title">Web Seabattle</h1>
+                <div class="fleet" aria-hidden="true">
+                    <span></span><span></span><span class="hit"></span><span></span>
+                </div>
+            </header>
+
             <div class="profile-card">
                 <label class="avatar-box" title="Change avatar">
                     <img id="avatar-preview" src="${DEFAULT_AVATAR}" alt="Player avatar">

@@ -2,14 +2,70 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 48px;
+    gap: 40px;
+}
+
+/* ---------- Заголовок із «кораблем» ---------- */
+
+.title-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.game-title {
+    margin: 0;
+    font-size: clamp(36px, 8vw, 56px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+/* корабель на 4 клітинки, остання підбита */
+.fleet {
+    display: flex;
+}
+
+.fleet span {
+    position: relative;
+    width: var(--cell);
+    height: var(--cell);
+    border: 2px solid var(--ink);
+    margin-left: -2px;
+    background: var(--ink);
+}
+
+.fleet span:first-child {
+    margin-left: 0;
+}
+
+.fleet .hit {
+    background: var(--hit);
+    border-color: var(--ink);
+}
+
+.fleet .hit::before,
+.fleet .hit::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120%;
+    height: 2px;
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.fleet .hit::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 .profile-card {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .avatar-box {
@@ -17,9 +73,22 @@
     display: block;
     width: 120px;
     height: 120px;
-    border: 2px solid #000;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 5px 5px 0 var(--ink);
     overflow: hidden;
     cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.avatar-box:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.avatar-box:focus-within {
+    outline: 2px solid var(--hit);
+    outline-offset: 4px;
 }
 
 .avatar-box img {
@@ -35,7 +104,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: rgba(0, 0, 0, 0.55);
+    background-color: rgba(18, 48, 79, 0.7);
     color: #fff;
     font-size: 16px;
     opacity: 0;
@@ -50,11 +119,12 @@
 .nickname-input {
     width: 220px;
     padding: 4px 8px;
-    border: 1px solid transparent;
-    border-radius: 4px;
+    border: none;
+    border-bottom: 2px dashed transparent;
     background: transparent;
     font: inherit;
     font-size: 20px;
+    font-weight: 600;
     color: inherit;
     text-align: center;
     outline: none;
@@ -62,36 +132,82 @@
 }
 
 .nickname-input:hover {
-    border-color: #bbb;
+    border-bottom-color: var(--ink-soft);
 }
 
 .nickname-input:focus {
-    border-color: #000;
+    border-bottom-style: solid;
+    border-bottom-color: var(--ink);
+}
+
+.avatar-error {
+    margin: 0;
+    font-size: 14px;
+    color: var(--hit);
+    text-align: center;
 }
 
 .menu-actions {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 20px;
+    align-items: stretch;
+    gap: 18px;
+    width: min(320px, 100%);
 }
 
 .btn-mode {
-    padding: 4px 8px;
-    border: none;
-    background: transparent;
+    position: relative;
+    padding: 14px 24px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 5px 5px 0 var(--ink);
     font: inherit;
-    font-size: 24px;
-    color: inherit;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
     cursor: pointer;
-    transition: opacity 0.15s ease;
+    transition: background-color 0.12s ease, color 0.12s ease,
+                transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-mode::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--hit);
+    transform: translateY(-50%) scale(0);
+    transition: transform 0.12s ease;
 }
 
 .btn-mode:hover {
-    opacity: 0.6;
+    background: var(--ink);
+    color: #fff;
+}
+
+.btn-mode:hover::before,
+.btn-mode:focus-visible::before {
+    transform: translateY(-50%) scale(1);
+}
+
+.btn-mode:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 var(--ink);
 }
 
 .btn-mode:focus-visible {
-    outline: 2px solid #000;
+    outline: 2px solid var(--hit);
     outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-box,
+    .avatar-overlay,
+    .btn-mode,
+    .btn-mode::before {
+        transition: none;
+    }
 }
