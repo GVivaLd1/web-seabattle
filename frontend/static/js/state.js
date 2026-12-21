@@ -10,6 +10,12 @@ export const profile = {
     avatar: localStorage.getItem("avatar") || null,
 };
 
+export const room = {
+    name: null,
+    code: null,
+    isHost: false,
+};
+
 export function saveNickname(rawName) {
     const nickname = normalizeNickname(rawName);
     profile.nickname = nickname;
@@ -28,4 +34,16 @@ export function saveAvatar(dataUrl) {
             localStorage.removeItem("avatar");
         }
     } catch {}
+}
+
+export function setRoom({ name = null, code, isHost = false }) {
+    room.name = name;
+    room.code = code;
+    room.isHost = isHost;
+}
+
+export function resetRoom() {
+    room.name = null;
+    room.code = null;
+    room.isHost = false;
 }

@@ -1,3 +1,5 @@
+import { profile, room, resetRoom } from "../state.js";
+
 const DEFAULT_AVATAR = "/static/img/default-avatar.jpg";
 
 function getLobbyTemplate() {
@@ -31,7 +33,7 @@ function getLobbyTemplate() {
                         placeholder="Type a message"
                         aria-label="Chat message"
                     >
-                    <button type="submit" class="btn-action btn-send" id="btn-send" >Send</button>
+                    <button type="submit" class="btn-action btn-send" id="btn-send">Send</button>
                 </form>
             </section>
 
@@ -50,7 +52,7 @@ function getLobbyTemplate() {
                 </button>
             </footer>
         </div>
-    `
+    `;
 }
 
 export function mountLobby(container, { navigate }) {
@@ -59,15 +61,31 @@ export function mountLobby(container, { navigate }) {
 
     container.innerHTML = getLobbyTemplate();
 
+    const playerOneAvatar = container.querySelector("#player-one-avatar");
+    const playerOneName = container.querySelector("#player-one-name");
+    const roomNameEl = container.querySelector("#room-name");
+    const roomCodeEl = container.querySelector("#room-code");
+
     const returnBtn = container.querySelector("#return-btn");
     const chatForm = container.querySelector("#chat-form");
     const chatLog = container.querySelector("#chat-log");
     const chatInput = container.querySelector("#chat-input");
 
+    playerOneAvatar.onerror = () => {
+        playerOneAvatar.onerror = null;
+        playerOneAvatar.src = DEFAULT_AVATAR;
+    };
+    playerOneAvatar.src = profile.avatar || DEFAULT_AVATAR;
+    playerOneName.textContent = profile.nickname;
+
+    roomNameEl.textContent = room.name || (room.code ? `Room ${room.code}` : "Lobby");
+    roomCodeEl.textContent = room.code ? `Code: ${room.code}` : "No room code";
+
     returnBtn.addEventListener(
         "click",
         () => {
-            navigate("/")
+            resetRoom();
+            navigate("/");
         },
         { signal }
     );
@@ -85,7 +103,7 @@ export function mountLobby(container, { navigate }) {
 
             const authorElement = document.createElement("span");
             authorElement.className = "chat-author";
-            authorElement.textContent = "Player1";
+            authorElement.textContent = profile.nickname;
 
             chatElement.append(authorElement, text);
             chatLog.appendChild(chatElement);
