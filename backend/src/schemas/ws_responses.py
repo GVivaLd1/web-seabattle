@@ -2,15 +2,17 @@ import base64
 import binascii
 import re
 from typing import Annotated, Literal
-from pydantic import BaseModel, Field, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
 from src.core.models import Point, Direction
 
+ROOM_CODE_RE = re.compile(r"^[A-Z0-9_-]{3,12}$")
 AVATAR_DATA_URL_RE = re.compile(
     r"^data:image/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$"
 )
 
-class JoinRoomMessage(BaseModel):
-    type: Literal["join_room"]
+class PlayerProfileMixin(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     nickname: str = Field(default="Player", min_length=1, max_length=16)
     avatar: str | None = Field(default=None, max_length=64_000)
 
@@ -44,6 +46,19 @@ class JoinRoomMessage(BaseModel):
 
         return value
 
+class CreateRoomMessage(PlayerProfileMixin):
+    action: Literal["create_room"]
+    room_name: str = Field(min_length=1, max_length=24)
+
+class JoinRoomMessage(PlayerProfileMixin):
+    action: Literal["join_room"]
+
+class ChatMessage(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    action: Literal["chat"]
+    text: str = Field(min_length=1, max_length=200)
+
 class ShipInput(BaseModel):
     name: str
     start: Point
@@ -57,9 +72,14 @@ class ShootMessage(BaseModel):
     action: Literal["shoot"]
     target: Point
 
-ClientMessage = Annotated[
-    PlaceShipsMessage | ShootMessage,
+HandshakeMessage = Annotated[
+    CreateRoomMessage | JoinRoomMessage,
     Field(discriminator="action"),
 ]
+handshake_adapter = TypeAdapter(HandshakeMessage)
 
-client_message_adapter = TypeAdapter(ClientMessage)
+RoomMessage = Annotated[
+    ChatMessage | PlaceShipsMessage | ShootMessage,
+    Field(discriminator="action"),
+]
+room_message_adapter = TypeAdapter(RoomMessage)
