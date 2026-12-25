@@ -13,7 +13,8 @@ export const profile = {
 export const room = {
     name: null,
     code: null,
-    isHost: false,
+    playerId: null,
+    opponent: null,
 };
 
 export function saveNickname(rawName) {
@@ -36,14 +37,20 @@ export function saveAvatar(dataUrl) {
     } catch {}
 }
 
-export function setRoom({ name = null, code, isHost = false }) {
-    room.name = name;
-    room.code = code;
-    room.isHost = isHost;
+export function setRoomFromServer(data) {
+    room.code = data.room_code;
+    room.name = data.room_name;
+    room.playerId = data.player_id;
+    room.opponent = data.opponent || null;
+}
+
+export function setOpponent(opponent) {
+    room.opponent = opponent || null;
 }
 
 export function resetRoom() {
     room.name = null;
     room.code = null;
-    room.isHost = false;
+    room.playerId = null;
+    room.opponent = null;
 }

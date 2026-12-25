@@ -23,7 +23,6 @@ class RoomError(Exception):
 
 class RoomManager:
     def __init__(self) -> None:
-        # Structure: {"room_123": [websocket1, websocket2]}
         self.rooms: dict[str, Room] = {}
 
     def create_room(self, code: str, name: str, player: Player) -> Room:

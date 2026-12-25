@@ -1,5 +1,6 @@
-import { profile, saveAvatar, saveNickname, setRoom } from "../state.js";
+import { profile, saveAvatar, saveNickname, setRoomFromServer } from "../state.js";
 import { processAvatarFile } from "../utils.js";
+import { disconnect, enterRoom } from "../ws.js";
 
 const DEFAULT_AVATAR = "/static/img/default-avatar.jpg";
 const MAX_ROOM_NAME_LENGTH = 24;
@@ -230,7 +231,7 @@ export function mountMenu(container, { navigate }) {
 
     createForm.addEventListener(
         "submit",
-        (event) => {
+        async (event) => {
             event.preventDefault();
 
             const name = createRoomName.value.trim().slice(0, MAX_ROOM_NAME_LENGTH);
@@ -247,16 +248,39 @@ export function mountMenu(container, { navigate }) {
                 return;
             }
 
-            setRoom({ name, code, isHost: true });
-            dialog.close();
-            navigate("/lobby");
+            const submitBtn = createForm.querySelector('button[type="submit"]');
+            toggleError(createError, "");
+            submitBtn.disabled = true;
+
+            try {
+                const lobbyState = await enterRoom(code, {
+                    action: "create_room",
+                    room_name: name,
+                    nickname: profile.nickname,
+                    avatar: profile.avatar,
+                });
+
+                if (signal.aborted) {
+                    disconnect();
+                    return;
+                }
+
+                setRoomFromServer(lobbyState);
+                dialog.close();
+                navigate("/lobby");
+            } catch (err) {
+                if (signal.aborted) return;
+                toggleError(createError, err.message);
+            } finally {
+                submitBtn.disabled = false;
+            }
         },
         { signal }
     );
 
     joinForm.addEventListener(
         "submit",
-        (event) => {
+        async (event) => {
             event.preventDefault();
 
             const code = joinRoomCode.value.trim().toUpperCase();
@@ -267,9 +291,31 @@ export function mountMenu(container, { navigate }) {
                 return;
             }
 
-            setRoom({ name: null, code, isHost: false });
-            dialog.close();
-            navigate("/lobby");
+            const submitBtn = joinForm.querySelector('button[type="submit"]');
+            toggleError(joinError, "");
+            submitBtn.disabled = true;
+
+            try {
+                const lobbyState = await enterRoom(code, {
+                    action: "join_room",
+                    nickname: profile.nickname,
+                    avatar: profile.avatar,
+                });
+
+                if (signal.aborted) {
+                    disconnect();
+                    return;
+                }
+
+                setRoomFromServer(lobbyState);
+                dialog.close();
+                navigate("/lobby");
+            } catch (err) {
+                if (signal.aborted) return;
+                toggleError(joinError, err.message);
+            } finally {
+                submitBtn.disabled = false;
+            }
         },
         { signal }
     );

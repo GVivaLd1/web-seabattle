@@ -1,4 +1,5 @@
-import { profile, room, resetRoom } from "../state.js";
+import { profile, resetRoom, room, setOpponent } from "../state.js";
+import { disconnect, isConnected, onMessage, send } from "../ws.js";
 
 const DEFAULT_AVATAR = "/static/img/default-avatar.jpg";
 
@@ -56,6 +57,11 @@ function getLobbyTemplate() {
 }
 
 export function mountLobby(container, { navigate }) {
+    if (!room.code || !isConnected()) {
+        queueMicrotask(() => navigate("/"));
+        return null;
+    }
+
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -63,27 +69,112 @@ export function mountLobby(container, { navigate }) {
 
     const playerOneAvatar = container.querySelector("#player-one-avatar");
     const playerOneName = container.querySelector("#player-one-name");
+    const playerTwoSlot = container.querySelector("#player-two");
+    const playerTwoAvatar = container.querySelector("#player-two-avatar");
+    const playerTwoName = container.querySelector("#player-two-name");
     const roomNameEl = container.querySelector("#room-name");
     const roomCodeEl = container.querySelector("#room-code");
 
     const returnBtn = container.querySelector("#return-btn");
+    const battleBtn = container.querySelector("#battle-btn");
     const chatForm = container.querySelector("#chat-form");
     const chatLog = container.querySelector("#chat-log");
     const chatInput = container.querySelector("#chat-input");
+    const sendBtn = container.querySelector("#btn-send");
 
-    playerOneAvatar.onerror = () => {
-        playerOneAvatar.onerror = null;
-        playerOneAvatar.src = DEFAULT_AVATAR;
+    const attachAvatarFallback = (img) => {
+        img.addEventListener(
+            "error",
+            () => {
+                if (!img.src.endsWith(DEFAULT_AVATAR)) {
+                    img.src = DEFAULT_AVATAR;
+                }
+            },
+            { signal }
+        );
     };
+
+    attachAvatarFallback(playerOneAvatar);
+    attachAvatarFallback(playerTwoAvatar);
+
     playerOneAvatar.src = profile.avatar || DEFAULT_AVATAR;
     playerOneName.textContent = profile.nickname;
+    roomNameEl.textContent = room.name;
+    roomCodeEl.textContent = `Code: ${room.code}`;
 
-    roomNameEl.textContent = room.name || (room.code ? `Room ${room.code}` : "Lobby");
-    roomCodeEl.textContent = room.code ? `Code: ${room.code}` : "No room code";
+    const renderOpponent = (opponent) => {
+        if (opponent) {
+            playerTwoSlot.classList.remove("is-empty");
+            playerTwoAvatar.src = opponent.avatar || DEFAULT_AVATAR;
+            playerTwoName.textContent = opponent.nickname;
+            battleBtn.disabled = false;
+        } else {
+            playerTwoSlot.classList.add("is-empty");
+            playerTwoAvatar.src = DEFAULT_AVATAR;
+            playerTwoName.textContent = "Waiting for opponent…";
+            battleBtn.disabled = true;
+        }
+    };
+
+    const appendSystemMessage = (text) => {
+        const item = document.createElement("li");
+        item.className = "chat-system";
+        item.textContent = text;
+        chatLog.appendChild(item);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    };
+
+    const appendChatMessage = ({ senderId, senderName, text }) => {
+        const item = document.createElement("li");
+        item.className =
+            senderId === room.playerId ? "chat-message is-own" : "chat-message";
+
+        const author = document.createElement("span");
+        author.className = "chat-author";
+        author.textContent = senderName;
+
+        item.append(author, text);
+        chatLog.appendChild(item);
+        chatLog.scrollTop = chatLog.scrollHeight;
+    };
+
+    renderOpponent(room.opponent);
+
+    const unsubscribe = onMessage((msg) => {
+        switch (msg.type) {
+            case "player_joined":
+                setOpponent(msg.player);
+                renderOpponent(msg.player);
+                appendSystemMessage(`${msg.player.nickname} joined the room`);
+                break;
+
+            case "player_left":
+                setOpponent(null);
+                renderOpponent(null);
+                appendSystemMessage(`${msg.nickname} left the room`);
+                break;
+
+            case "chat_message":
+                appendChatMessage({
+                    senderId: msg.sender_id,
+                    senderName: msg.sender_name,
+                    text: msg.text,
+                });
+                break;
+
+            case "disconnected":
+                appendSystemMessage("Connection lost");
+                chatInput.disabled = true;
+                sendBtn.disabled = true;
+                battleBtn.disabled = true;
+                break;
+        }
+    });
 
     returnBtn.addEventListener(
         "click",
         () => {
+            disconnect();
             resetRoom();
             navigate("/");
         },
@@ -98,21 +189,15 @@ export function mountLobby(container, { navigate }) {
             const text = chatInput.value.trim();
             if (!text) return;
 
-            const chatElement = document.createElement("li");
-            chatElement.className = "chat-message is-own";
-
-            const authorElement = document.createElement("span");
-            authorElement.className = "chat-author";
-            authorElement.textContent = profile.nickname;
-
-            chatElement.append(authorElement, text);
-            chatLog.appendChild(chatElement);
-
-            chatInput.value = "";
-            chatLog.scrollTop = chatLog.scrollHeight;
+            if (send({ action: "chat", text })) {
+                chatInput.value = "";
+            }
         },
         { signal }
     );
 
-    return () => controller.abort();
+    return () => {
+        unsubscribe();
+        controller.abort();
+    };
 }
